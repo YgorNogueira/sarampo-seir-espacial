@@ -1,0 +1,6 @@
+cenario,suscetiveis_por_bairro,fracao_bairros,n,com_20_ou_mais,frequencia_condicional
+uniforme,25,1.0,10000,257,0.0257
+separado,10,0.75,3048,163,0.05347769028871391
+separado,70,0.25,6952,681,0.09795742232451093
+bloco,10,0.75,2946,239,0.08112695179904957
+bloco,70,0.25,7054,2266,0.32123617805500426

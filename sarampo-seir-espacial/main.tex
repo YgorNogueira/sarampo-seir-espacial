@@ -1,0 +1,164 @@
+% Compilação no Overleaf: menu do projeto > Compiler > XeLaTeX.
+% Mantenha a pasta figuras/ no mesmo nível deste arquivo.
+\RequirePackage{fix-cm}
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{geometry,graphicx,amsmath,amssymb,booktabs,xcolor,fancyhdr,titlesec,enumitem,hyperref}
+\geometry{left=22mm,right=22mm,top=23mm,bottom=22mm,headheight=21pt,headsep=15pt,footskip=28pt}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}}{\setsansfont{TeX Gyre Heros}}
+\definecolor{ink}{HTML}{162F43}
+\definecolor{muted}{HTML}{415B6A}
+\definecolor{accent}{HTML}{006963}
+\definecolor{body}{HTML}{172127}
+\definecolor{rulecolor}{HTML}{ADC7C8}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,
+  pdftitle={Bolsões de suscetibilidade ao sarampo em uma cidade com 95\% de imunidade},
+  pdfauthor={Ygor Fellipe Macêdo Nogueira},pdfsubject={Epidemiologia Computacional, UFRPE},
+  pdfkeywords={sarampo, SEIR, metapopulação, simulação estocástica}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{8.2}{10}\selectfont\bfseries\color{accent}EPIDEMIOLOGIA COMPUTACIONAL}
+\fancyhead[R]{\sffamily\fontsize{8.2}{10}\selectfont\color{muted}Universidade Federal Rural de Pernambuco}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .55pt\hfill}}
+\fancyfoot[L]{\sffamily\fontsize{8.2}{10}\selectfont\color{muted}Y. F. M. Nogueira\quad\textcolor{accent}{/}\quad Sarampo em uma metapopulação}
+\fancyfoot[R]{\sffamily\fontsize{9}{11}\selectfont\bfseries\color{ink}\thepage}
+\titleformat{\section}{\sffamily\bfseries\fontsize{15}{18}\selectfont\color{ink}}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{11.6}{14}\selectfont\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\raggedbottom
+\newcommand{\fonte}[1]{\textsuperscript{\hyperlink{ref#1}{#1}}}
+\newcommand{\legenda}[2]{\par\begingroup\sffamily\fontsize{9.25}{12.3}\selectfont\color{muted}\textbf{\color{ink}#1}\enspace #2\par\endgroup}
+\newcommand{\imagem}[1]{\par\noindent\includegraphics[width=\linewidth]{figuras/#1.png}\par}
+\newcommand{\artref}[2]{\item\hypertarget{ref#1}{}#2}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi.org/#1}}
+\begin{document}
+\color{body}
+\fontsize{11.45}{14.45}\selectfont
+{\sffamily\bfseries\fontsize{23.4}{26.1}\selectfont\color{ink}Bolsões de suscetibilidade ao sarampo em uma cidade com 95\% de imunidade\par}
+\vspace{2pt}
+{\sffamily\fontsize{11.6}{14}\selectfont\bfseries Ygor Fellipe Macêdo Nogueira\par}
+{\sffamily\fontsize{9.3}{12}\selectfont\color{muted}Universidade Federal Rural de Pernambuco (UFRPE), Recife, PE, Brasil\par}
+
+\section*{Resumo}
+A imunidade média de uma cidade pode ocultar bairros com alta proporção de pessoas suscetíveis ao sarampo. Este estudo avaliou quanto a proximidade entre esses bairros altera o risco de uma cadeia de transmissão atingir 20 casos. Um modelo compartimental de suscetíveis, expostos, infecciosos e recuperados (SEIR) representou 8.000 residentes em 16 bairros conectados. Em três cenários com 400 suscetíveis, o simulador resolveu equações diferenciais e gerou 10.000 trajetórias estocásticas por cenário. A frequência de cadeias com pelo menos 20 casos foi de 2,57\% sob distribuição uniforme, 8,44\% com quatro bolsões separados e 25,05\% com os mesmos bolsões em bloco. Em 1.624 das 1.820 posições possíveis para os quatro bolsões, o número efetivo de reprodução inicial superou um. O código permite separar o efeito da concentração local do efeito da vizinhança. Os resultados descrevem uma cidade hipotética e dependem do padrão de contatos adotado.
+
+\section*{Introdução}
+Em Pernambuco, a Secretaria Estadual de Saúde destaca a meta de imunizar 95\% da população-alvo contra o sarampo.\fonte{1} Uma média estadual, porém, pode reunir comunidades com níveis distintos de proteção. A cobertura vacinal mede a proporção do público que recebeu determinada dose. Já a imunidade efetiva indica a fração protegida contra a infecção. Neste estudo, a imunidade é uma condição inicial definida pelo modelo.
+
+Truelove e colaboradores mostraram que a concentração de suscetíveis pode favorecer a transmissão mesmo com alta imunidade média.\fonte{2} Para investigar o papel da vizinhança, o experimento mantém fixos o tamanho da população e o número de suscetíveis. Primeiro, compara uma distribuição uniforme com quatro bolsões separados. Depois, aproxima os mesmos quatro bolsões, preservando a composição de cada tipo de bairro (Fig.~1). Essa comparação isola o efeito da vizinhança.
+
+Na interface do simulador, o usuário pode trocar dois bairros de posição e recalcular o potencial de transmissão. Assim, é possível examinar situações que um modelo com uma única taxa municipal de imunidade trataria como idênticas.
+
+\imagem{fig1_mapas}
+\legenda{Figura 1. Suscetibilidade antes do primeiro caso.}{Cada célula representa 500 moradores. Em \textbf{a}, todos os bairros têm 25 suscetíveis. Em \textbf{b} e \textbf{c}, quatro bairros têm 70 suscetíveis cada e os outros doze têm dez. As bordas opostas da grade se conectam.}
+
+\newpage
+\section*{Resultados}
+\subsection*{A proximidade dos bolsões quase triplicou a frequência de cadeias longas}
+Após a entrada de um caso infeccioso, o programa acompanhou a transmissão até que não restassem indivíduos expostos ou infecciosos. O tamanho final da cadeia, $Z$, inclui o primeiro caso. O evento principal, $Z\geq20$, corresponde à infecção de pelo menos 5\% dos 400 suscetíveis iniciais. Trata-se de um critério de comparação entre simulações, sem finalidade de classificação sanitária.
+
+Com os quatro bolsões em bloco, 2.505 de 10.000 introduções atingiram esse limite. Com os bolsões separados, foram 844. A diferença de 16,61 pontos percentuais corresponde a uma frequência 2,97 vezes maior no bloco. A mediana nesse cenário foi de apenas dois casos, mas 21,10\% das cadeias chegaram a 100 casos. Essas trajetórias extensas elevaram a média para 41,58 casos (Tabela~1).
+
+\legenda{Tabela 1. Reprodução inicial e tamanho das cadeias simuladas.}{O número efetivo de reprodução ($R_e$) foi calculado antes da introdução. A média e a mediana incluem as cadeias limitadas ao primeiro caso. Os intervalos de 95\% medem a incerteza de Monte Carlo.}
+{\sffamily\fontsize{9.4}{11.8}\selectfont\renewcommand{\arraystretch}{1.30}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Cenário} & \boldmath$R_e$ & \textbf{Média de $Z$} & \textbf{Mediana} & \boldmath$\Pr(Z\geq20)$ & \textbf{IC de 95\%}\\
+\midrule
+Uniforme & 0,750 & 3,33 & 1 & 2,57\% & 2,28 a 2,90\%\\
+Separados & 0,976 & 6,01 & 1 & 8,44\% & 7,91 a 9,00\%\\
+Bloco & 1,492 & 41,58 & 2 & 25,05\% & 24,21 a 25,91\%\\
+\bottomrule
+\end{tabular*}\par}
+
+\subsection*{A dinâmica determinística e a extinção ao acaso}
+A curva determinística do bloco atingiu o máximo de 6,39 pessoas infecciosas no dia 132. Nos outros dois cenários, o maior valor ocorreu no dia inicial (Fig.~2a). A simulação estocástica permitiu medir a chance de extinção imediata. Mesmo no bloco, 48,49\% das introduções terminaram sem uma única transmissão secundária.
+
+\imagem{fig2_dinamica}
+\legenda{Figura 2. Dinâmica temporal e tamanho final das cadeias.}{\textbf{a}, Total de infecciosos nas equações diferenciais ordinárias (EDOs), ponderado pelo bairro de origem. \textbf{b}, Fração de trajetórias que alcançaram cada limiar $z$, entre 10 e 250 casos. A linha vertical marca 20 casos.}
+
+A ordenação dos três cenários persistiu com outros cortes (Fig.~2b). Para dez casos, as frequências foram 7,73\%, 14,30\% e 27,95\%, na ordem da Tabela~1. Para 50 casos, foram 0,24\%, 2,27\% e 22,86\%. A distância entre as curvas depende, portanto, do tamanho de cadeia que se deseja estudar.
+
+\newpage
+\subsection*{O limiar de crescimento em 1.820 mapas}
+Para avaliar se os mapas da Fig.~1b e da Fig.~1c eram casos extremos, o programa examinou todas as posições possíveis dos quatro bolsões. Com 60\% dos contatos distribuídos pelos quatro bairros vizinhos e número básico de reprodução $R_0=15$, o valor de $R_e$ variou de 0,955 a 1,492. Em 1.624 mapas (89,23\%), $R_e$ superou um. Essa contagem descreve configurações da grade. A probabilidade de uma cidade real apresentar cada configuração é desconhecida.
+
+Todos os 1.592 mapas com pelo menos um par de bolsões adjacentes ficaram acima de um. Entre os 228 mapas sem pares adjacentes, 32 também cruzaram esse limiar, com $R_e$ de aproximadamente 1,002. Mesmo separados, os bolsões podem compartilhar vizinhos. A contagem de fronteiras comuns, por si só, não distingue todos os valores de $R_e$ (Fig.~3a).
+
+\imagem{fig3_sensibilidade}
+\legenda{Figura 3. Sensibilidade à rede de contatos e à transmissibilidade.}{\textbf{a}, Mínimo e máximo de $R_e$ para cada número de pares de bolsões que compartilham uma borda. Entre parênteses, o número de mapas. \textbf{b}, Quantidade de mapas, entre 1.820, em que $R_e>1$ para cada combinação de $R_0$ e da fração $m$ de contatos com bairros vizinhos.}
+
+\subsection*{A frequência depende de onde começa a transmissão}
+No bloco, a cadeia alcançou 20 casos em 32,12\% das introduções nos quatro bolsões e em 8,11\% das demais. Ao atribuir o mesmo peso a cada bairro de origem, a estimativa caiu de 25,05\% para 14,12\% no bloco e de 8,44\% para 6,46\% no mapa separado. O contraste entre os dois mapas persistiu, com menor magnitude.
+
+\section*{Discussão}
+Um cálculo baseado apenas na média municipal daria $R_e=15\times0{,}05=0{,}75$ nos três mapas. Esse valor descreve bem a distribuição uniforme. No bloco, cada bolsão compartilha duas bordas com outros bolsões. Um contato que sai do bairro tem, assim, maior chance de alcançar outro grupo com muitos suscetíveis. O resultado é coerente com o efeito da concentração espacial identificado por Truelove e colaboradores.\fonte{2}
+
+O número de mapas acima do limiar mudou de 856 para 1.820 quando $R_0$ passou de 12 para 18, mantendo $m=0{,}60$ (Fig.~3b). Os 32 mapas com $R_e$ próximo de um são especialmente sensíveis a essa escolha. O simulador serve para explorar hipóteses sobre contatos locais. Sua aplicação a um município exigiria estimar a imunidade por área, os contatos entre áreas e a incerteza dessas estimativas. Bairros iguais, bordas periódicas, ausência de estrutura etária e uma única introdução limitam a interpretação dos valores absolutos.
+
+\newpage
+\section*{Métodos}
+\subsection*{População e rede de contatos}
+O modelo representa uma metapopulação, isto é, uma população dividida em grupos que mantêm contato entre si. Cada um dos 16 bairros da grade $4\times4$ contém $N=500$ pessoas. Antes da introdução, 7.600 residentes estão imunes e 400 são suscetíveis. A matriz de adjacência $A$ conecta cada bairro aos vizinhos de cima, de baixo, da esquerda e da direita, com continuidade entre bordas opostas. A matriz de contatos $C$ e a força de infecção $\lambda_i$ no bairro $i$ são
+\begin{equation}
+ C_{ij}=(1-m)\delta_{ij}+\frac{m}{4}A_{ij},
+ \qquad \lambda_i(t)=\beta\sum_{j=1}^{16}C_{ij}\frac{I_j(t)}{N}.
+\end{equation}
+O indicador $\delta_{ij}$ vale um se $i=j$ e zero nos demais casos. No cenário central, a fração $m=0{,}60$ reserva 40\% dos contatos ao próprio bairro e 15\% a cada vizinho. Essa escolha é experimental. Cada linha de $C$ soma um e a população permanece no bairro de residência.
+
+\subsection*{Compartimentos e parâmetros}
+Cada residente ocupa um de quatro estados. Os suscetíveis ($S$) podem se infectar. Os expostos ($E$) estão infectados, mas ainda não transmitem. Os infecciosos ($I$) podem transmitir e, ao se recuperar, passam ao grupo $R$, que inclui os imunes iniciais. O sistema SEIR tem 64 equações. Em cada bairro, as quatro taxas de variação são dadas por
+\begin{equation}
+ \begin{aligned}
+  \frac{dS_i}{dt}&=-\lambda_i S_i, & \frac{dE_i}{dt}&=\lambda_i S_i-\sigma E_i,\\[3pt]
+  \frac{dI_i}{dt}&=\sigma E_i-\gamma I_i, & \frac{dR_i}{dt}&=\gamma I_i .
+ \end{aligned}
+\end{equation}
+A soma das derivadas é zero em cada bairro. O parâmetro $R_0$ mede o número médio de infecções secundárias por caso em uma população inteiramente suscetível. O modelo usa $R_0=15$ como referência e avalia também 12 e 18. A revisão de Guerra e colaboradores mostra que estimativas empíricas podem ultrapassar essa faixa.\fonte{3} A latência média é de oito dias e o período infeccioso médio é de cinco dias.\fonte{4} Logo, $\sigma=1/8$, $\gamma=1/5$ e $\beta=R_0\gamma=3$ por dia no cenário central. As durações são exponenciais, uma simplificação que admite grande variação individual.
+
+\subsection*{Reprodução inicial e enumeração espacial}
+Seja $s_i$ o número de suscetíveis no bairro $i$ antes do caso inicial. A matriz da próxima geração $K$ descreve quantas infecções no bairro $i$ um infeccioso do bairro $j$ gera em média no início da transmissão. O raio espectral $\rho$, maior módulo entre os autovalores, define o número efetivo de reprodução.\fonte{5}
+\begin{equation}
+ K_{ij}=R_0\,\frac{s_i}{N}\,C_{ij},\qquad R_e=\rho(K).
+\end{equation}
+Para cada uma das $\binom{16}{4}=1.820$ maneiras de posicionar quatro bolsões em bairros identificados, o programa calcula $R_e$ e conta pares adjacentes uma única vez. Rotações e reflexões ocupam posições distintas na enumeração quando alteram o conjunto dos quatro bairros. A análise repete o cálculo para cinco valores de $m$, de 0,40 a 0,80 em passos de 0,10, e três de $R_0$. O limiar $R_e>1$ indica potencial de crescimento inicial no modelo determinístico. A extinção precoce continua possível em populações finitas.
+
+\newpage
+\subsection*{Introdução do primeiro caso e simulação}
+Uma pessoa sorteada entre os 400 suscetíveis passa de $S$ para $I$ no instante zero. O bairro $j$ tem probabilidade $s_j/400$ de conter o caso inicial. Não há novos casos importados. Para as curvas determinísticas, o algoritmo DOP853 do SciPy integra as EDOs por 365 dias, com tolerâncias relativa de $10^{-9}$ e absoluta de $10^{-11}$. A curva urbana pondera as 16 soluções pelo bairro de origem. Essa média de soluções determinísticas difere da média de trajetórias aleatórias.
+
+Na versão estocástica, o método direto de Gillespie simula uma cadeia de Markov em tempo contínuo.\fonte{6} As taxas dos eventos $S_i\to E_i$, $E_i\to I_i$ e $I_i\to R_i$ são $\lambda_i S_i$, $\sigma E_i$ e $\gamma I_i$. A soma das 48 taxas determina o parâmetro da distribuição exponencial do tempo até o próximo evento. A probabilidade de escolher cada evento é proporcional à sua taxa. Cada trajetória termina quando $\sum_i(E_i+I_i)=0$, sem limite fixo de dias. O tamanho final é $Z=400-\sum_i S_i$ nessa ocasião.
+
+O programa executa 10.000 réplicas por cenário, com sementes 20261228, 20261229 e 20261230, na ordem da Tabela~1. Os intervalos de Wilson de 95\% quantificam o erro de amostragem das frequências simuladas.\fonte{7} Na análise alternativa da origem, as frequências condicionais aos bairros com 70 e 10 suscetíveis recebem pesos de 25\% e 75\%, proporcionais ao número de bairros de cada tipo.
+
+\subsection*{Verificação numérica}
+O código verifica a conservação da população e a ausência de valores negativos além da tolerância numérica. O primeiro evento pode ser a recuperação do caso inicial ou uma nova infecção. Para uma origem $j$, a probabilidade de recuperação antes da primeira transmissão é $\gamma/(\gamma+\sum_i\lambda_i(0)S_i(0))$. Após ponderação pelas origens, as probabilidades teóricas foram 57,54\%, 53,57\% e 48,07\%. As frequências simuladas foram 57,70\%, 54,07\% e 48,49\%. O maior desvio absoluto foi de 0,50 ponto percentual.
+
+\section*{Disponibilidade do código e dos dados}
+Todos os dados são sintéticos. O comando \texttt{python simular.py} gera as figuras e os arquivos CSV. O comando \texttt{python explorar.py} abre o mapa interativo. O ChatGPT (OpenAI) auxiliou na formulação, na programação, nos testes e na redação.\fonte{8}
+
+{\sffamily\fontsize{9.55}{12}\selectfont\textbf{GitHub}\quad\href{https://github.com/YgorNogueira/sarampo-seir-espacial}{github.com/YgorNogueira/sarampo-seir-espacial}\qquad\href{https://github.com/YgorNogueira/sarampo-seir-espacial/blob/main/PROMPT_IA.md}{\textbf{Prompt de IA}}\par}
+
+\section*{Referências}
+\begingroup
+\fontsize{9.6}{11.7}\selectfont
+\begin{enumerate}[leftmargin=15pt,labelsep=5pt,itemsep=3pt,parsep=0pt,topsep=1pt]
+\artref{1}{Secretaria Estadual de Saúde de Pernambuco. \href{https://portal.saude.pe.gov.br/saude-reforca-os-cuidados-contra-o-sarampo-e-destaca-a-importancia-da-imunizacao-contra-a-doenca/}{Saúde reforça os cuidados contra o sarampo e destaca a importância da imunização contra a doença} (2026).}
+\artref{2}{Truelove, S. A. et al. Characterizing the impact of spatial clustering of susceptibility for measles elimination. \textit{Vaccine} \textbf{37}, 732--741 (2019). \doi{10.1016/j.vaccine.2018.12.012}}
+\artref{3}{Guerra, F. M. et al. The basic reproduction number ($R_0$) of measles: a systematic review. \textit{Lancet Infect. Dis.} \textbf{17}, e420--e428 (2017). \doi{10.1016/S1473-3099(17)30307-9}}
+\artref{4}{Wearing, H. J., Rohani, P. \& Keeling, M. J. Appropriate models for the management of infectious diseases. \textit{PLoS Med.} \textbf{2}, e174 (2005). \doi{10.1371/journal.pmed.0020174}}
+\artref{5}{Diekmann, O., Heesterbeek, J. A. P. \& Roberts, M. G. The construction of next-generation matrices for compartmental epidemic models. \textit{J. R. Soc. Interface} \textbf{7}, 873--885 (2010). \doi{10.1098/rsif.2009.0386}}
+\artref{6}{Allen, L. J. S. A primer on stochastic epidemic models: Formulation, numerical simulation, and analysis. \textit{Infect. Dis. Model.} \textbf{2}, 128--142 (2017). \doi{10.1016/j.idm.2017.03.001}}
+\artref{7}{Wilson, E. B. \href{https://www.jstor.org/stable/2276774}{Probable inference, the law of succession, and statistical inference}. \textit{J. Am. Stat. Assoc.} \textbf{22}, 209--212 (1927).}
+\end{enumerate}
+\endgroup
+\end{document}
